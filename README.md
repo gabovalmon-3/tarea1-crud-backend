@@ -27,7 +27,7 @@ Para ejecutar el proyecto se necesita:
 * MySQL Server ejecutándose localmente
 * Maven, o utilizar el Maven Wrapper incluido
 * IntelliJ IDEA u otro IDE compatible con Spring Boot
-* Insomnia para importar y ejecutar la colección de pruebas
+* Postman para importar y ejecutar la colección de pruebas
 
 ## Creación de la base de datos
 
