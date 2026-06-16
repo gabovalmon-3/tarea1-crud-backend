@@ -91,12 +91,12 @@ collection:
       sortKey: -1781579067159
       description: ""
     children:
-      - url: http://localhost:8080/api/categorias/6
+      - url: http://localhost:8080/api/categorias/1
         name: Actualizar Categoría
         meta:
           id: req_7c42961c28c641cda40760c5ff879f82
           created: 1781575987545
-          modified: 1781582964336
+          modified: 1781587776813
           isPrivate: false
           description: ""
           sortKey: -1781579109513
@@ -163,12 +163,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: http://localhost:8080/api/categorias/6
+      - url: http://localhost:8080/api/categorias/1
         name: Borrar Categoría
         meta:
           id: req_56ea35edc78d425081a24dfb7dc423a6
           created: 1781579299300
-          modified: 1781582959670
+          modified: 1781587771225
           isPrivate: false
           description: ""
           sortKey: -1781579299300
@@ -217,12 +217,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: http://localhost:8080/api/categorias/6
+      - url: http://localhost:8080/api/categorias/1
         name: Buscar Categoría por ID
         meta:
           id: req_d25afb2f353242999f0015f697b2f07a
           created: 1781579561085
-          modified: 1781582977941
+          modified: 1781587764438
           isPrivate: false
           description: ""
           sortKey: -1781579561085
@@ -257,7 +257,7 @@ collection:
         meta:
           id: req_911cba56009847c2a4a7a40f1d0d0672
           created: 1781579678605
-          modified: 1781583418781
+          modified: 1781587795644
           isPrivate: false
           description: ""
           sortKey: -1781579678605
@@ -271,7 +271,7 @@ collection:
               "precio": 650000.00,
               "cantidadStock": 10,
               "categoria": {
-                "id": 6
+                "id": 1
               }
             }
         headers:
@@ -293,12 +293,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: http://localhost:8080/api/productos/4
+      - url: http://localhost:8080/api/productos/1
         name: Borrar Producto
         meta:
           id: req_ca3d5bb4c6124423ac03f6192d889eaa
           created: 1781579816504
-          modified: 1781583396823
+          modified: 1781587757164
           isPrivate: false
           description: ""
           sortKey: -1781579816504
@@ -345,12 +345,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: http://localhost:8080/api/productos/4
+      - url: http://localhost:8080/api/productos/1
         name: Buscar Producto por ID
         meta:
           id: req_0331d3544d574af59c3f7b679cb43278
           created: 1781579924496
-          modified: 1781583045628
+          modified: 1781587752207
           isPrivate: false
           description: ""
           sortKey: -1781579924496
@@ -372,12 +372,12 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: http://localhost:8080/api/productos/4
+      - url: http://localhost:8080/api/productos/1
         name: Actualizar Producto
         meta:
           id: req_33ee36a80e7b43cbbbaaf213e47457ee
           created: 1781584338239
-          modified: 1781584398425
+          modified: 1781587739076
           isPrivate: false
           description: ""
           sortKey: -1781584338239
