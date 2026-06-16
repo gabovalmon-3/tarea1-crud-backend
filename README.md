@@ -17,7 +17,7 @@ La aplicación implementa dos CRUD completos para las entidades **Producto** y *
 * MySQL
 * Lombok
 * Jakarta Validation
-* Insomnia
+* Postman
 
 ## Requisitos previos
 
@@ -375,19 +375,19 @@ La llave foránea se encuentra en la tabla `productos` mediante el campo:
 categoria_id
 ```
 
-## Colección de Insomnia
+## Colección de Postman
 
 La colección de pruebas se encuentra en la raíz del proyecto.
 
 Archivo:
 
 ```text
-Tarea-1-Proyecto-3-CRUD-Insomnia-GabrielValverde.yaml
+Tarea1ProyectoCRUDPostman.JSON
 ```
 
 Para importarla:
 
-1. Abrir Insomnia.
+1. Abrir Postman.
 2. Seleccionar `Import`.
 3. Elegir `From File`.
 4. Seleccionar el archivo JSON incluido en el proyecto.
