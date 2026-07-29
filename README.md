@@ -2,7 +2,7 @@
 
 Proyecto desarrollado para el curso **Proyecto 3** del Bachillerato en Ingeniería del Software.
 
-La aplicación implementa dos CRUD completos para las entidades **Producto** y **Categoría**, utilizando Spring Boot, Spring Data JPA, Spring Security con JWT, configuración CORS y una base de datos MySQL local.
+La aplicación implementa dos CRUD completos para las entidades **Producto** y **Categoría**, además de autenticación y registro de usuarios, utilizando Spring Boot, Spring Data JPA, Spring Security con JWT, configuración CORS y una base de datos PostgreSQL local ejecutada en Docker.
 
 ## Tecnologías utilizadas
 
@@ -14,7 +14,8 @@ La aplicación implementa dos CRUD completos para las entidades **Producto** y *
 * Spring Security
 * JWT
 * Hibernate
-* MySQL
+* PostgreSQL 16
+* Docker / Docker Compose
 * Lombok
 * Jakarta Validation
 * Postman
@@ -24,22 +25,26 @@ La aplicación implementa dos CRUD completos para las entidades **Producto** y *
 Para ejecutar el proyecto se necesita:
 
 * Java 21
-* MySQL Server ejecutándose localmente
+* Docker Desktop
 * Maven, o utilizar el Maven Wrapper incluido
 * IntelliJ IDEA u otro IDE compatible con Spring Boot
 * Postman para importar y ejecutar la colección de pruebas
 
-## Creación de la base de datos
+## Base de datos
 
-Antes de iniciar la aplicación, se debe crear una base de datos local en MySQL.
+La base de datos se ejecuta en un contenedor de Docker definido en:
 
-Ejecutar el siguiente script:
-
-```sql
-CREATE DATABASE tarea_crud_backend
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
+```text
+docker/docker-compose.yml
 ```
+
+Para levantarla, desde la raíz del proyecto:
+
+```bash
+docker compose -f docker/docker-compose.yml up -d
+```
+
+El contenedor crea automáticamente la base de datos `tarea_crud_backend`.
 
 No es necesario crear las tablas manualmente.
 
@@ -49,68 +54,54 @@ Hibernate creará y actualizará automáticamente las tablas mediante la siguien
 spring.jpa.hibernate.ddl-auto=update
 ```
 
+### Otros comandos útiles
+
+```bash
+# Detener la base de datos, conservando los datos
+docker compose -f docker/docker-compose.yml stop
+
+# Eliminar el contenedor, conservando los datos en el volumen
+docker compose -f docker/docker-compose.yml down
+
+# Eliminar el contenedor y el volumen, dejando la base vacía
+docker compose -f docker/docker-compose.yml down -v
+
+# Abrir la consola SQL
+docker exec -it tarea_crud_postgres psql -U postgres -d tarea_crud_backend
+```
+
 ## Configuración de conexión
 
 El proyecto utiliza las siguientes propiedades:
 
 ```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/tarea_crud_backend?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-spring.datasource.username=${DB_USERNAME:root}
-spring.datasource.password=${DB_PASSWORD:}
+spring.datasource.url=jdbc:postgresql://localhost:5432/tarea_crud_backend
+spring.datasource.username=${DB_USERNAME:postgres}
+spring.datasource.password=${DB_PASSWORD:postgres}
+spring.datasource.driver-class-name=org.postgresql.Driver
 ```
 
-### Usuario de MySQL
+Las credenciales por defecto coinciden con las definidas en el `docker-compose.yml`, por lo que no se requiere configuración adicional.
 
-Por defecto, el proyecto utiliza:
+### Usuario y contraseña personalizados
 
-```text
-root
-```
-
-Si se utiliza otro usuario, se debe definir la variable de entorno:
+Si se desea utilizar credenciales distintas, se deben definir las variables de entorno:
 
 ```text
 DB_USERNAME
-```
-
-### Contraseña de MySQL
-
-La contraseña no se encuentra escrita directamente en el proyecto.
-
-Se debe definir la variable de entorno:
-
-```text
 DB_PASSWORD
 ```
 
-Ejemplo:
-
-```text
-DB_PASSWORD=MiContrasenaMySQL
-```
-
-Si el usuario `root` no utiliza contraseña, no es necesario configurar esta variable.
-
-## Configuración en IntelliJ IDEA
-
-Para configurar la contraseña desde IntelliJ IDEA:
+Para configurarlas desde IntelliJ IDEA:
 
 1. Abrir el menú de ejecución de `CrudBackendApplication`.
 2. Seleccionar `Edit Configurations`.
 3. Buscar la sección `Environment variables`.
-4. Agregar:
-
-```text
-DB_PASSWORD=MiContrasenaMySQL
-```
-
-Si se utiliza un usuario diferente de `root`, agregar también:
-
-```text
-DB_USERNAME=MiUsuarioMySQL
-```
+4. Agregar los valores correspondientes.
 
 ## Ejecución del proyecto
+
+Antes de ejecutar la aplicación, la base de datos debe estar levantada.
 
 ### Desde IntelliJ IDEA
 
@@ -151,6 +142,15 @@ Al iniciar la aplicación, se crean automáticamente:
 
 No se crean categorías ni productos previamente.
 
+La siembra se realiza mediante dos componentes independientes:
+
+```text
+logic/entity/rol/RolSeeder.java          crea los roles
+logic/entity/usuario/UsuarioSeeder.java  crea los usuarios
+```
+
+Ambos son idempotentes: si los registros ya existen, no se duplican.
+
 ## Roles disponibles
 
 La aplicación utiliza exactamente los siguientes roles:
@@ -180,9 +180,12 @@ Rol: USER
 
 Las contraseñas se almacenan en la base de datos cifradas mediante BCrypt.
 
-No existe ningún endpoint para registrar usuarios.
-
 ## Permisos
+
+### Acceso público
+
+* iniciar sesión;
+* registrar un nuevo usuario.
 
 ### Ambos usuarios autenticados
 
@@ -202,7 +205,8 @@ Los usuarios con rol `SUPER-ADMIN-ROLE` o `USER` pueden:
 * eliminar productos;
 * registrar categorías;
 * actualizar categorías;
-* eliminar categorías.
+* eliminar categorías;
+* listar los usuarios registrados en el sistema.
 
 ## Autenticación JWT
 
@@ -248,6 +252,97 @@ El token debe enviarse en las solicitudes protegidas utilizando:
 ```http
 Authorization: Bearer TOKEN_GENERADO
 ```
+
+El token tiene una vigencia de una hora.
+
+## Registro de usuarios
+
+```http
+POST /api/auth/signup
+```
+
+Es un endpoint público, no requiere token.
+
+Ejemplo:
+
+```json
+{
+  "username": "gabriel",
+  "password": "Gabriel123*"
+}
+```
+
+Respuesta:
+
+```json
+{
+  "id": 3,
+  "username": "gabriel",
+  "activo": true,
+  "roles": [
+    "USER"
+  ]
+}
+```
+
+Consideraciones:
+
+* el rol asignado es siempre `USER` y lo determina el servidor;
+* la solicitud no acepta un rol enviado por el cliente;
+* el username debe tener entre 4 y 100 caracteres;
+* la contraseña debe tener al menos 6 caracteres;
+* si el username ya existe, se responde `409 Conflict`;
+* la contraseña se almacena cifrada con BCrypt;
+* la respuesta nunca incluye la contraseña.
+
+## Endpoints de Usuarios
+
+### Listar usuarios
+
+```http
+GET /api/usuarios
+```
+
+Acceso restringido a `SUPER-ADMIN-ROLE`.
+
+Admite paginación mediante parámetros opcionales:
+
+```http
+GET /api/usuarios?page=1&size=10
+```
+
+| Parámetro | Valor por defecto | Descripción |
+| --- | --- | --- |
+| `page` | `1` | Número de página, iniciando en 1 |
+| `size` | `10` | Cantidad de registros por página |
+
+Respuesta:
+
+```json
+{
+  "message": "Usuarios obtenidos correctamente",
+  "data": [
+    {
+      "id": 1,
+      "username": "superadmin",
+      "activo": true,
+      "roles": [
+        "SUPER-ADMIN-ROLE"
+      ]
+    }
+  ],
+  "meta": {
+    "method": "GET",
+    "url": "http://localhost:8080/api/usuarios",
+    "totalPages": 1,
+    "totalElements": 2,
+    "pageNumber": 1,
+    "pageSize": 10
+  }
+}
+```
+
+La respuesta nunca incluye la contraseña de los usuarios.
 
 ## Endpoints de Categorías
 
@@ -375,6 +470,25 @@ La llave foránea se encuentra en la tabla `productos` mediante el campo:
 categoria_id
 ```
 
+Un usuario puede tener uno o varios roles, mediante la tabla intermedia:
+
+```text
+usuarios_roles
+```
+
+## Códigos de respuesta
+
+| Código | Situación |
+| --- | --- |
+| `200 OK` | Consulta o actualización exitosa |
+| `201 Created` | Registro creado |
+| `204 No Content` | Eliminación exitosa |
+| `400 Bad Request` | Error de validación |
+| `401 Unauthorized` | Credenciales incorrectas |
+| `403 Forbidden` | Sin permisos para la operación |
+| `404 Not Found` | Recurso inexistente |
+| `409 Conflict` | Username duplicado, o categoría con productos asociados |
+
 ## Colección de Postman
 
 La colección de pruebas se encuentra en la raíz del proyecto.
@@ -397,18 +511,12 @@ Para importarla:
 
 La colección incluye pruebas para:
 
-* registrar productos;
-* registrar categorías;
-* actualizar productos;
-* actualizar categorías;
-* eliminar productos;
-* eliminar categorías;
-* listar productos;
-* listar categorías;
-* consultar productos por ID;
-* consultar categorías por ID;
 * iniciar sesión como administrador;
-* iniciar sesión como usuario regular.
+* iniciar sesión como usuario regular;
+* registrar, actualizar, eliminar, listar y consultar categorías por ID;
+* registrar, actualizar, eliminar, listar y consultar productos por ID.
+
+Los endpoints `POST /api/auth/signup` y `GET /api/usuarios` no forman parte de la colección y deben probarse manualmente.
 
 ## Estado inicial de la base de datos
 
@@ -422,17 +530,57 @@ Al iniciar el proyecto:
 
 ## Estructura general
 
+El proyecto sigue una organización por dominio, separando la lógica de negocio de la capa de exposición HTTP.
+
 ```text
 src/main/java/com/cenfotec/crudbackend
-├── config
-├── controller
-├── dto
-├── entity
-├── exception
-├── repository
-├── security
-├── service
-└── CrudBackendApplication.java
+├── CrudBackendApplication.java
+├── CorsConfig.java
+├── logic
+│   ├── entity
+│   │   ├── auth
+│   │   │   ├── ApplicationConfiguration.java
+│   │   │   ├── SecurityConfiguration.java
+│   │   │   ├── JwtService.java
+│   │   │   └── JwtAuthenticationFilter.java
+│   │   ├── categoria
+│   │   │   ├── Categoria.java
+│   │   │   ├── CategoriaRepository.java
+│   │   │   └── CategoriaService.java
+│   │   ├── http
+│   │   │   ├── HttpResponse.java
+│   │   │   ├── Meta.java
+│   │   │   └── GlobalResponseHandler.java
+│   │   ├── producto
+│   │   │   ├── Producto.java
+│   │   │   ├── ProductoRepository.java
+│   │   │   └── ProductoService.java
+│   │   ├── rol
+│   │   │   ├── Rol.java
+│   │   │   ├── RolRepository.java
+│   │   │   └── RolSeeder.java
+│   │   └── usuario
+│   │       ├── Usuario.java
+│   │       ├── UsuarioRepository.java
+│   │       ├── UsuarioService.java
+│   │       ├── UsuarioDetailsService.java
+│   │       ├── UsuarioSeeder.java
+│   │       ├── LoginRequest.java
+│   │       ├── LoginResponse.java
+│   │       ├── RegisterRequest.java
+│   │       └── UsuarioResponse.java
+│   └── exceptions
+│       ├── GlobalExceptionHandler.java
+│       └── ResourceNotFoundException.java
+└── rest
+    ├── auth
+    │   └── AuthRestController.java
+    ├── categoria
+    │   └── CategoriaRestController.java
+    ├── producto
+    │   └── ProductoRestController.java
+    └── usuario
+        └── UsuarioRestController.java
 ```
 
 ## Autor
